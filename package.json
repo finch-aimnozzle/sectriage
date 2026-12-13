@@ -1,0 +1,13 @@
+{
+  "description": "SecTriage \u2014 Forge agent that triages Jira security issues (Codegeist 2026)",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "sectriage",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/triage.test.js"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

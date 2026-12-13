@@ -1,0 +1,89 @@
+# SecTriage — Forge manifest (draft scaffolded locally 13 Dec 2026).
+# `app.id` is assigned by `forge create`/`forge register` after login;
+# replace the placeholder before first deploy.
+modules:
+  jira:issuePanel:
+    - key: sectriage-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: SecTriage
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  trigger:
+    - key: sectriage-issue-trigger
+      function: on-issue-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+  rovo:agent:
+    - key: sectriage-agent
+      name: SecTriage
+      description: Triages Jira security issues — severity, duplicates, suggested owner.
+      prompt: >-
+        You are SecTriage, a security triage teammate. When assigned a Jira
+        issue labelled security, run the triage action, explain the severity
+        score and its reasons, list likely duplicates, and suggest an owner.
+        Never close, reprioritize, or reassign an issue yourself — a human
+        applies every suggestion.
+      actions:
+        - triage-issue
+        - classify-severity
+        - find-duplicates
+  rovo:action:
+    - key: triage-issue
+      name: Triage security issue
+      description: Full triage of one Jira issue (severity, duplicates, assignee, remediation).
+      function: action-triage
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+    - key: classify-severity
+      name: Classify severity
+      description: CVSS-lite severity score with transparent reasons for a security report.
+      function: action-classify
+      actionVerb: GET
+      inputs:
+        summary:
+          title: Summary
+          type: string
+          required: true
+        description:
+          title: Description
+          type: string
+          required: false
+    - key: find-duplicates
+      name: Find duplicate security issues
+      description: Likely duplicates among open security-labelled issues.
+      function: action-duplicates
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+  function:
+    - key: resolver
+      handler: index.runTriage
+    - key: on-issue-event
+      handler: index.onIssueEvent
+    - key: action-triage
+      handler: index.actions.triageIssue
+    - key: action-classify
+      handler: index.actions.classifySeverity
+    - key: action-duplicates
+      handler: index.actions.findDuplicates
+resources:
+  - key: main
+    path: static/panel
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/REPLACE-AFTER-FORGE-LOGIN
