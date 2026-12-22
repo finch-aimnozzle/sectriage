@@ -13,6 +13,8 @@ jobs:
           node-version: 24
       - name: Install Forge CLI
         run: npm install -g @forge/cli@16.1.0
+      - name: Install dependencies
+        run: npm install
       - name: Test
         run: npm test
       - name: Forge login + register + deploy production
@@ -38,4 +40,6 @@ jobs:
           git add manifest.yml
           git diff --cached --quiet || git commit -m "Register Forge app id"
           git push || true
+
+
 
