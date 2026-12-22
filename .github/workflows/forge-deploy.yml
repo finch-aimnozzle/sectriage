@@ -1,0 +1,38 @@
+name: Forge deploy (Codegeist)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Forge CLI
+        run: npm install -g @forge/cli@16.1.0
+      - name: Test
+        run: npm test
+      - name: Forge login + register + deploy production
+        env:
+          FORGE_EMAIL: airdropreal02@gmail.com
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: |
+          forge settings set usage-analytics false
+          forge whoami
+          if grep -q REPLACE-AFTER-FORGE-LOGIN manifest.yml; then
+            forge register sectriage --personal --accept-terms --non-interactive || forge register sectriage --accept-terms --non-interactive
+          fi
+          grep -A2 '^app:' manifest.yml
+          forge lint --non-interactive || true
+          forge deploy -e production --non-interactive
+          forge deploy list -e production --non-interactive || true
+      - name: Commit registered app id
+        run: |
+          git config user.name finch-aimnozzle
+          git config user.email airdropreal02@gmail.com
+          git add manifest.yml
+          git diff --cached --quiet || git commit -m "Register Forge app id"
+          git push || true
