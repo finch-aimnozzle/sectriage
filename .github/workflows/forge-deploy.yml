@@ -23,7 +23,7 @@ jobs:
           forge settings set usage-analytics false
           forge whoami
           if grep -q REPLACE-AFTER-FORGE-LOGIN manifest.yml; then
-            forge register sectriage --personal --accept-terms --non-interactive || forge register sectriage --accept-terms --non-interactive
+            forge register sectriage --developer-space-id e42cede2-94a9-4c17-82ff-8b2027b13f75 --accept-terms --non-interactive
           fi
           grep -A2 '^app:' manifest.yml
           forge lint --non-interactive || true
