@@ -26,13 +26,16 @@ jobs:
             forge register sectriage --developer-space-id e42cede2-94a9-4c17-82ff-8b2027b13f75 --accept-terms --non-interactive
           fi
           grep -A2 '^app:' manifest.yml
-          forge lint --non-interactive || true
+          forge lint --fix --non-interactive || true
+          cat manifest.yml
           forge deploy -e production --non-interactive
           forge deploy list -e production --non-interactive || true
       - name: Commit registered app id
+        if: always()
         run: |
           git config user.name finch-aimnozzle
           git config user.email airdropreal02@gmail.com
           git add manifest.yml
           git diff --cached --quiet || git commit -m "Register Forge app id"
           git push || true
+
