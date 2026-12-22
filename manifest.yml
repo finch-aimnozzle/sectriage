@@ -29,7 +29,11 @@ modules:
         - triage-issue
         - classify-severity
         - find-duplicates
-  rovo:action:
+      conversationStarters:
+        - Triage this security issue
+        - How severe is this report?
+        - Find duplicates of this issue
+  action:
     - key: triage-issue
       name: Triage security issue
       description: Full triage of one Jira issue (severity, duplicates, assignee, remediation).
@@ -38,6 +42,7 @@ modules:
       inputs:
         issueKey:
           title: Issue key
+          description: Jira issue key to triage, e.g. SEC-123.
           type: string
           required: true
     - key: classify-severity
@@ -48,10 +53,12 @@ modules:
       inputs:
         summary:
           title: Summary
+          description: One-line summary of the security report.
           type: string
           required: true
         description:
           title: Description
+          description: Full description of the security report.
           type: string
           required: false
     - key: find-duplicates
@@ -62,6 +69,7 @@ modules:
       inputs:
         issueKey:
           title: Issue key
+          description: Jira issue key to check for duplicates, e.g. SEC-123.
           type: string
           required: true
   function:
@@ -70,11 +78,11 @@ modules:
     - key: on-issue-event
       handler: index.onIssueEvent
     - key: action-triage
-      handler: index.actions.triageIssue
+      handler: index.triageIssueAction
     - key: action-classify
-      handler: index.actions.classifySeverity
+      handler: index.classifySeverityAction
     - key: action-duplicates
-      handler: index.actions.findDuplicates
+      handler: index.findDuplicatesAction
 resources:
   - key: main
     path: static/panel
@@ -83,6 +91,7 @@ permissions:
     - read:jira-work
     - write:jira-work
     - storage:app
+    - read:chat:rovo
 app:
   runtime:
     name: nodejs24.x

@@ -66,17 +66,20 @@ export async function onIssueEvent(event) {
   });
 }
 
-// Rovo action / MCP tool handlers share these shapes.
-export const actions = {
-  classifySeverity: async ({ summary, description }) => classifySeverity({ summary, description }),
-  findDuplicates: async ({ issueKey }) => {
-    const raw = await jira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}`);
-    const issue = normalize(raw);
-    const { openSecurityIssues } = await loadContext(issue);
-    return findDuplicates(issue, openSecurityIssues);
-  },
-  triageIssue: async ({ issueKey }) => {
-    const { result, comment } = await runTriage(issueKey);
-    return { ...result, comment };
-  },
-};
+// Rovo action handlers: top-level exports (Forge handler format is
+// <file>.<export>, nested exports are rejected by the manifest validator).
+export async function classifySeverityAction({ summary, description }) {
+  return classifySeverity({ summary, description });
+}
+
+export async function findDuplicatesAction({ issueKey }) {
+  const raw = await jira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}`);
+  const issue = normalize(raw);
+  const { openSecurityIssues } = await loadContext(issue);
+  return findDuplicates(issue, openSecurityIssues);
+}
+
+export async function triageIssueAction({ issueKey }) {
+  const { result, comment } = await runTriage(issueKey);
+  return { ...result, comment };
+}
